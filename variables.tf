@@ -41,11 +41,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.healthcare_medtech_service_fhir_destinations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.medtech_service_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.healthcare_medtech_service_fhir_destinations : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.healthcare_medtech_service_fhir_destinations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.destination_fhir_service_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.healthcare_medtech_service_fhir_destinations : (
         contains(["Create", "Lookup"], v.destination_identity_resolution_type)
       )
     ])
-    error_message = "must be one of: Create, Lookup"
+    error_message = "must be one of: \"Create\", \"Lookup\""
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
